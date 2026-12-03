@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proleads CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  website de produto B2B: confiante, preciso, sem exagero
+   IDEA   a própria tela do sistema: a página se comporta como o produto (barra lateral escura, índigo da marca)
+   PICTURE capturas reais do Proleads CRM numa moldura de navegador e uma rota lead → receita
+   COLOUR fundo ardósia #0f172a no topo e no fechamento, branco no meio, índigo #3b46d9 dominante, verde-petróleo #0d9488 para receita
+   TYPE   Inter Tight 700 para títulos, Inter para texto
+   LAYOUT título no alto e a tela larga logo abaixo, sangrando para a faixa branca; no celular, empilhado */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1120);--ink:light-dark(#0f172a,#e2e8f0);--soft:light-dark(#475569,#94a3b8);--line:light-dark(#e2e8f0,#1e293b);--panel:light-dark(#f8fafc,#111a2e);--brand:#3b46d9;--brand2:light-dark(#eef0ff,#1c2350);--teal:#0d9488;--night:#0f172a}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(28px,3.4vw,40px)}
+h3{font-size:19px;line-height:1.25}
+p{margin:0}
+a{color:inherit}
+img{max-width:100%;display:block}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(48px,6vw,96px) max(5vw,16px)}
+.lead{font-size:18px;color:var(--soft);max-width:62ch}
+nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--night) 92%,transparent);backdrop-filter:blur(8px);color:#fff;padding:0 max(5vw,16px)}
+nav .wrap{display:flex;align-items:center;gap:20px;height:60px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:600;font-size:17px;text-decoration:none}
+.logo b{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--brand);font-size:14px}
+.logo span{opacity:.55;font-weight:400}
+.links{display:flex;gap:18px;margin-left:auto;overflow-x:auto;font-size:14px}
+.links a{flex:none;text-decoration:none;color:#cbd5e1}
+.links a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:10px;background:var(--brand);color:#fff;font-weight:600;text-decoration:none;white-space:nowrap}
+.btn:hover{background:#2f37b0}
+.btn:focus-visible,.links a:focus-visible,.gal button:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
+.ghost{background:transparent;box-shadow:inset 0 0 0 1px #475569}
+.ghost:hover{background:#1e293b}
+.hero{background:var(--night);color:#fff;padding-bottom:0}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:end}
+.hero .lead{color:#cbd5e1;margin-top:18px}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#1e293b;border:1px solid #1e293b;border-radius:14px;overflow:hidden}
+.facts div{background:var(--night);padding:16px 18px}
+.facts strong{display:block;font:700 26px/1.1 "Inter Tight",sans-serif}
+.facts span{font-size:13px;color:#94a3b8}
+.shot{margin-top:48px;border-radius:14px 14px 0 0;overflow:hidden;background:#1e293b;box-shadow:0 -1px 0 #334155,0 30px 60px -20px #000a}
+.bar{display:flex;align-items:center;gap:7px;height:34px;padding:0 14px;background:#1e293b}
+.bar i{width:11px;height:11px;border-radius:50%;background:#475569}
+.bar em{margin-left:14px;font-style:normal;font-size:12px;color:#94a3b8;background:#0f172a;padding:3px 12px;border-radius:6px}
+.route{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:40px;position:relative}
+.route::before{content:"";position:absolute;left:10%;right:10%;top:27px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--brand),var(--teal))}
+.stop{position:relative;padding:0 10px;text-align:center}
+.dot{width:58px;height:58px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:4px solid var(--brand);font:700 15px "Inter Tight",sans-serif;color:var(--brand)}
+.stop:nth-child(n+4) .dot{border-color:var(--teal);color:var(--teal)}
+.stop p{font-size:14px;color:var(--soft);margin-top:6px}
+.note{margin-top:36px;padding:18px 22px;border-radius:12px;background:var(--brand2);font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:36px}
+.card{padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.card svg{width:26px;height:26px;stroke:var(--brand);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:12px}
+.card p{font-size:15px;color:var(--soft);margin-top:8px}
+.alt{background:var(--panel);border-block:1px solid var(--line)}
+.galhead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px}
+.gal{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:32px;padding-bottom:12px}
+.gal figure{flex:0 0 min(86%,980px);margin:0;scroll-snap-align:start}
+.gal figure .frame{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#1e293b}
+.gal figcaption{margin-top:12px;font-size:15px;color:var(--soft)}
+.gal figcaption b{color:var(--ink)}
+.arrows{display:flex;gap:8px}
+.arrows button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:start}
+.checks{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:14px}
+.checks li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;font-size:15px}
+.checks li::before{content:"";width:20px;height:20px;margin-top:2px;border-radius:50%;background:var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%}
+.checks b{display:block}
+.checks span{color:var(--soft)}
+.scroll{overflow-x:auto;margin-top:24px;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--soft);font-weight:600;background:var(--panel)}
+tr:last-child td{border-bottom:0}
+td:not(:first-child),th:not(:first-child){text-align:center;white-space:nowrap}
+.y{color:var(--teal);font-weight:700}
+.n{color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chips span{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:500}
+.chips .on{border-color:var(--brand);color:var(--brand)}
+.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:36px}
+.phase{border-top:4px solid var(--line);padding-top:18px}
+.phase.now{border-color:var(--brand)}
+.phase small{font-size:13px;font-weight:600;color:var(--soft)}
+.phase.now small{color:var(--brand)}
+.phase ul{margin:14px 0 0;padding-left:18px;color:var(--soft);font-size:15px;display:grid;gap:6px}
+.close{background:var(--night);color:#fff}
+.close .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) auto;gap:32px;align-items:center}
+.close .lead{color:#cbd5e1;margin-top:14px}
+footer{background:var(--night);color:#64748b;font-size:13px;padding:20px max(5vw,16px);border-top:1px solid #1e293b}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .top,.two,.close .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.route{grid-template-columns:minmax(0,1fr);gap:18px}.route::before{left:27px;right:auto;top:10px;bottom:10px;width:4px;height:auto;background:linear-gradient(var(--brand),var(--teal))}.stop{display:grid;grid-template-columns:58px minmax(0,1fr);gap:16px;text-align:left;padding:0;align-items:center}.dot{margin:0}.phases{grid-template-columns:minmax(0,1fr)}.links{display:none}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.shot{margin-top:32px}.bar em{display:none}table{font-size:13px}th,td{padding:10px 8px}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="#topo"><b>P</b>Proleads <span>CRM</span></a>
+  <div class="links"><a href="#fluxo">Como funciona</a><a href="#modulos">Módulos</a><a href="#telas">Telas</a><a href="#seguranca">Segurança e LGPD</a><a href="#roadmap">Roadmap</a></div>
+  <a class="btn" href="#contato">Ver demonstração</a>
+</div></nav>
+
+<header class="band hero" id="topo"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Do primeiro clique à receita recorrente, num só sistema.</h1>
+      <p class="lead">O Proleads CRM junta o funil comercial, a gestão das contas e o financeiro recorrente. Quando um negócio é ganho, o contrato, as cobranças e o onboarding nascem sozinhos.</p>
+      <div class="cta"><a class="btn" href="#contato">Ver demonstração</a><a class="btn ghost" href="#modulos">Conhecer os módulos</a></div>
+    </div>
+    <div class="facts" aria-label="Destaques">
+      <div><strong>8</strong><span>módulos integrados</span></div>
+      <div><strong>6</strong><span>perfis de acesso</span></div>
+      <div><strong>São Paulo</strong><span>dados hospedados no Brasil</span></div>
+      <div><strong>LGPD</strong><span>direitos do titular nativos</span></div>
+    </div>
+  </div>
+  <div class="shot">
+    <div class="bar"><i></i><i></i><i></i><em>crm.proleads.com.br/dashboard</em></div>
+    <img src="painel.webp" width="1800" height="1125" alt="Painel do Proleads CRM com MRR, pipeline, conversão, inadimplência, gráfico de faturamento de seis meses e tarefas do dia">
+  </div>
+</div></header>
+
+<section class="band" id="fluxo"><div class="wrap">
+  <h2>Uma venda ganha vira receita sem passar por planilha.</h2>
+  <p class="lead" style="margin-top:14px">Em geral, o CRM para no “fechado” e o financeiro recomeça do zero em outra ferramenta. Aqui, cada etapa alimenta a próxima automaticamente.</p>
+  <div class="route">
+    <div class="stop"><div class="dot">1</div><div><h3>Lead</h3><p>Chega do site, Meta Ads, Zapier ou cadastro manual, sem duplicidade</p></div></div>
+    <div class="stop"><div class="dot">2</div><div><h3>Negócio</h3><p>Funil com alertas de parado e sem próximo passo</p></div></div>
+    <div class="stop"><div class="dot">3</div><div><h3>Contrato</h3><p>Criado ao ganhar, com checklist de onboarding</p></div></div>
+    <div class="stop"><div class="dot">4</div><div><h3>Cobrança</h3><p>Gerada todo mês, sem duplicar, com cobrança via WhatsApp</p></div></div>
+    <div class="stop"><div class="dot">5</div><div><h3>MRR e saúde</h3><p>Receita, churn e risco de cada cliente, atualizados</p></div></div>
+  </div>
+  <p class="note"><b>Na prática:</b> arraste um card para “Ganho” e a empresa vira cliente, o contrato recorrente é criado e quatro tarefas de onboarding aparecem para o responsável: kickoff, coleta de acessos, configuração e primeiro relatório.</p>
+</div></section>
+
+<section class="band alt" id="modulos"><div class="wrap">
+  <h2>Tudo o que a operação de uma agência precisa.</h2>
+  <div class="grid">
+    <div class="card"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><h3>Painel</h3><p>MRR, pipeline ponderado, conversão, ciclo de vendas, inadimplência e as tarefas do dia.</p></div>
+    <div class="card"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg><h3>Funil de vendas</h3><p>Kanban com zonas de Ganho e Perdido, motivo de perda obrigatório e WhatsApp em um clique.</p></div>
+    <div class="card"><svg viewBox="0 0 24 24"><path d="M4 21V5l8-2v18M12 9h8v12M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2"/></svg><h3>Gestão das contas</h3><p>Visão 360° do cliente com contatos, contratos, cobranças, histórico, LTV e saúde de 0 a 100.</p></div>
+    <div class="card"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><h3>Financeiro recorrente</h3><p>Contratos, cobranças mensais, baixa de pagamento, inadimplência e registro de churn com motivo.</p></div>
+    <div class="card"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><h3>Relatórios</h3><p>MRR novo × cancelado, conversão por origem, desempenho da equipe e motivos de perda, com CSV.</p></div>
+    <div class="card"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg><h3>Tarefas</h3><p>Atrasadas, de hoje e próximas, por pessoa ou para a equipe inteira.</p></div>
+    <div class="card"><svg viewBox="0 0 24 24"><path d="M9 7V3M15 7V3M6 7h12v4a6 6 0 0 1-12 0zM12 17v4"/></svg><h3>Integrações</h3><p>API com chaves de escopo limitado, Meta Lead Ads, formulário pronto e webhooks assinados.</p></div>
+    <div class="card"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><h3>LGPD e auditoria</h3><p>Base legal por contato, exportação, anonimização, prazos de 15 dias e trilha de auditoria.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="telas"><div class="wrap">
+  <div class="galhead">
+    <div><h2>As telas, como estão hoje.</h2><p class="lead" style="margin-top:10px">Capturas do sistema em funcionamento, com dados de demonstração.</p></div>
+    <div class="arrows"><button type="button" id="prev" aria-label="Tela anterior">←</button><button type="button" id="next" aria-label="Próxima tela">→</button></div>
+  </div>
+  <div class="gal" id="gal" tabindex="0" aria-label="Galeria de telas">
+    <figure><div class="frame"><img src="funil.webp" width="1800" height="1125" loading="lazy" alt="Funil de vendas em quadro Kanban"></div><figcaption><b>Funil de vendas.</b> Valor mensal por etapa, alertas de negócio parado e de tarefa atrasada, atalho para o WhatsApp.</figcaption></figure>
+    <figure><div class="frame"><img src="financeiro.webp" width="1800" height="1125" loading="lazy" alt="Contas a receber com cobranças vencidas e a vencer"></div><figcaption><b>Financeiro.</b> A receber, vencido e recebido no mês. Cobranças vencidas ganham o botão “Cobrar” com mensagem pronta.</figcaption></figure>
+    <figure><div class="frame"><img src="relatorios.webp" width="1800" height="1125" loading="lazy" alt="Relatórios com evolução do MRR e conversão por origem"></div><figcaption><b>Relatórios.</b> Evolução do MRR, conversão por origem e desempenho da equipe no período escolhido.</figcaption></figure>
+    <figure><div class="frame"><img src="painel.webp" width="1800" height="1125" loading="lazy" alt="Painel geral"></div><figcaption><b>Painel.</b> O resumo da operação ao abrir o sistema.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band alt" id="seguranca"><div class="wrap two">
+  <div>
+    <h2>Segurança de banco, conformidade de nascença.</h2>
+    <ul class="checks">
+      <li><div><b>Dados no Brasil</b><span>Banco hospedado em São Paulo, sem transferência internacional.</span></div></li>
+      <li><div><b>Senhas e sessões protegidas</b><span>Senhas com scrypt, sessões revogáveis e bloqueio após 5 tentativas erradas.</span></div></li>
+      <li><div><b>Cada um vê o que deve</b><span>Seis perfis de acesso, verificados no servidor em toda ação.</span></div></li>
+      <li><div><b>Empresas isoladas</b><span>Cada cliente do SaaS só enxerga os próprios dados.</span></div></li>
+      <li><div><b>Tudo registrado</b><span>Logins, exportações e alterações com autor, data e IP.</span></div></li>
+    </ul>
+  </div>
+  <div>
+    <h3 style="font-size:22px">Direitos do titular na própria tela</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>Exigência da LGPD</th><th>Como atende</th></tr></thead>
+      <tbody>
+        <tr><td>Base legal (art. 7º)</td><td>Campo por contato</td></tr>
+        <tr><td>Prova de consentimento (art. 8º)</td><td>Data, origem e texto</td></tr>
+        <tr><td>Acesso e portabilidade (art. 18)</td><td>Exportação em JSON</td></tr>
+        <tr><td>Eliminação (art. 18, VI)</td><td>Anonimização</td></tr>
+        <tr><td>Prazo de resposta (art. 19)</td><td>Alerta de 15 dias</td></tr>
+        <tr><td>Registro de operações (art. 37)</td><td>Trilha de auditoria</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Conecta com o que já está rodando.</h2>
+    <p class="lead" style="margin-top:14px">Todo lead que chega por formulário, anúncio ou automação cai direto no funil, já com origem e UTM. Outros sistemas são avisados quando um negócio é ganho ou uma cobrança é paga.</p>
+    <div class="chips">
+      <span class="on">API REST</span><span class="on">Meta Lead Ads</span><span class="on">WhatsApp (wa.me)</span><span class="on">Zapier / Make / n8n</span><span class="on">Formulário HTML</span><span class="on">Webhooks assinados</span><span class="on">Exportação CSV</span><span>WhatsApp Cloud API</span><span>Boleto e PIX</span><span>NFS-e</span><span>Google Agenda</span>
+    </div>
+    <p style="margin-top:12px;font-size:13px;color:var(--soft)">Em destaque: disponível hoje. Os demais estão no roadmap.</p>
+  </div>
+  <div>
+    <h3 style="font-size:22px">O que costuma exigir duas ferramentas</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>Recurso</th><th>CRM de vendas</th><th>ERP financeiro</th><th>Proleads CRM</th></tr></thead>
+      <tbody>
+        <tr><td>Funil e atividades</td><td class="y">✓</td><td class="n">—</td><td class="y">✓</td></tr>
+        <tr><td>Contrato recorrente</td><td class="n">—</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Ganho gera contrato</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td></tr>
+        <tr><td>Saúde e churn do cliente</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td></tr>
+        <tr><td>Cobrança pelo WhatsApp</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:10px;font-size:13px;color:var(--soft)">Comparação por categoria de ferramenta, não por marca.</p>
+  </div>
+</div></section>
+
+<section class="band alt" id="roadmap"><div class="wrap">
+  <h2>Onde estamos e para onde vamos.</h2>
+  <div class="phases">
+    <div class="phase now"><small>Pronto · uso interno</small><h3>Operação da Proleads</h3><ul><li>Funil, contas e tarefas</li><li>Financeiro recorrente e churn</li><li>Relatórios e painel</li><li>API, Meta Ads e webhooks</li><li>LGPD e auditoria</li></ul></div>
+    <div class="phase"><small>Próximo · 4 a 6 semanas</small><h3>Pronto para o 1º cliente</h3><ul><li>Login em duas etapas e com Google</li><li>Recuperação de senha por e-mail</li><li>Editor de funis e campos personalizados</li><li>Importação de planilhas</li><li>Testes automáticos e monitoramento</li></ul></div>
+    <div class="phase"><small>Depois · 6 a 10 semanas</small><h3>SaaS comercial</h3><ul><li>Cadastro com período de teste</li><li>Assinatura por plano</li><li>Boleto e PIX com baixa automática</li><li>NFS-e e WhatsApp Cloud API</li><li>White-label para agências</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band close" id="contato"><div class="wrap">
+  <div>
+    <h2>Quer ver funcionando?</h2>
+    <p class="lead">Fale com a Proleads e agende uma demonstração de 20 minutos com o funil, o financeiro e os relatórios rodando com dados de exemplo.</p>
+  </div>
+  <a class="btn" href="#topo">Voltar ao início</a>
+</div></section>
+<footer><div class="wrap">Proleads CRM · Dados hospedados no Brasil · Telas com dados de demonstração</div></footer>
+
+<script>
+{
+  const gal = document.getElementById('gal');
+  const step = (d) => {
+    const f = gal.querySelector('figure');
+    gal.scrollBy({ left: d * (f.offsetWidth + 20), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  document.getElementById('prev').addEventListener('click', () => step(-1));
+  document.getElementById('next').addEventListener('click', () => step(1));
+  gal.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+  });
+}
+</script>
+</body>
+</html>
