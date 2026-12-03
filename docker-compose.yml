@@ -1,0 +1,27 @@
+# Ambiente completo (app + PostgreSQL) para servidor próprio/VPS.
+# Uso: docker compose up -d && docker compose exec app npx tsx src/db/migrate.ts && docker compose exec app npx tsx src/db/seed.ts
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: proleads
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no .env}
+      POSTGRES_DB: proleads_crm
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U proleads"]
+      interval: 5s
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      DATABASE_URL: postgres://proleads:${DB_PASSWORD}@db:5432/proleads_crm
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      META_VERIFY_TOKEN: ${META_VERIFY_TOKEN:-}
+      META_APP_SECRET: ${META_APP_SECRET:-}
+      META_PAGE_ACCESS_TOKEN: ${META_PAGE_ACCESS_TOKEN:-}
+    ports: ["3000:3000"]
+volumes:
+  pgdata:

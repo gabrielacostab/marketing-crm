@@ -1,0 +1,17 @@
+import type { Metadata, Viewport } from "next";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: { default: "Proleads CRM", template: "%s · Proleads CRM" },
+  description: "CRM e gestão de clientes da Proleads",
+  robots: { index: false, follow: false },
+};
+export const viewport: Viewport = { themeColor: "#3b46d9" };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="pt-BR">
+      <body>{children}</body>
+    </html>
+  );
+}
