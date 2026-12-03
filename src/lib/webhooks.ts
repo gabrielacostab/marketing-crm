@@ -18,7 +18,7 @@ export const WEBHOOK_EVENTS = [
 export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number];
 
 /**
- * Dispara webhooks de saída assinados com HMAC-SHA256 (header X-Proleads-Signature).
+ * Dispara webhooks de saída assinados com HMAC-SHA256 (header X-Webhook-Signature).
  * Não bloqueia a requisição do usuário: roda em segundo plano com timeout.
  */
 export function dispatchEvent(orgId: string, event: WebhookEvent, data: unknown) {
@@ -37,9 +37,9 @@ export function dispatchEvent(orgId: string, event: WebhookEvent, data: unknown)
             method: "POST",
             headers: {
               "content-type": "application/json",
-              "user-agent": "ProleadsCRM-Webhooks/1.0",
-              "x-proleads-event": event,
-              "x-proleads-signature": `sha256=${hmacSha256(revealSecret(hook.secret), body)}`,
+              "user-agent": "CRM-Webhooks/1.0",
+              "x-webhook-event": event,
+              "x-webhook-signature": `sha256=${hmacSha256(revealSecret(hook.secret), body)}`,
             },
             body,
           });

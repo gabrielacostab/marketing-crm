@@ -1,5 +1,6 @@
 /**
- * Cria a organização Proleads, o usuário administrador, o funil padrão e (opcionalmente) dados de demonstração.
+ * Cria a organização, o usuário administrador, o funil padrão e (opcionalmente) dados de demonstração.
+ * Variáveis: SEED_ORG_NAME, SEED_ORG_SLUG, SEED_ADMIN_NAME, SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD, SEED_DEMO
  * Uso: npm run db:seed            → com dados de exemplo
  *      SEED_DEMO=false npm run db:seed → somente estrutura
  */
@@ -14,21 +15,23 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 const daysAgo = (n: number) => new Date(Date.now() - n * DAY);
 
 async function main() {
-  const existing = await db.select().from(organizations).where(eq(organizations.slug, "proleads"));
+  const orgName = process.env.SEED_ORG_NAME ?? "Minha Empresa";
+  const orgSlug = process.env.SEED_ORG_SLUG ?? "principal";
+  const existing = await db.select().from(organizations).where(eq(organizations.slug, orgSlug));
   if (existing.length) {
-    console.log("Organização 'proleads' já existe — nada a fazer.");
+    console.log(`Organização '${orgSlug}' já existe — nada a fazer.`);
     return;
   }
 
-  const adminEmail = process.env.SEED_ADMIN_EMAIL ?? "admin@proleads.com.br";
-  const adminPassword = process.env.SEED_ADMIN_PASSWORD ?? `Pl-${randomToken(9)}`;
+  const adminEmail = process.env.SEED_ADMIN_EMAIL ?? "admin@exemplo.com.br";
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD ?? `Tmp-${randomToken(12)}`;
 
-  const [org] = await db.insert(organizations).values({ name: "Proleads", slug: "proleads", dpoEmail: "privacidade@proleads.com.br" }).returning();
+  const [org] = await db.insert(organizations).values({ name: orgName, slug: orgSlug, dpoEmail: process.env.SEED_DPO_EMAIL ?? null }).returning();
   const orgId = org!.id;
 
   const [admin] = await db
     .insert(users)
-    .values({ orgId, name: "Administrador Proleads", email: adminEmail, passwordHash: await hashPassword(adminPassword), role: "owner", mustChangePassword: !process.env.SEED_ADMIN_PASSWORD })
+    .values({ orgId, name: process.env.SEED_ADMIN_NAME ?? "Administrador", email: adminEmail, passwordHash: await hashPassword(adminPassword), role: "owner", mustChangePassword: !process.env.SEED_ADMIN_PASSWORD })
     .returning();
 
   const [pipeline] = await db.insert(pipelines).values({ orgId, name: "Comercial", position: 0 }).returning();
@@ -51,9 +54,9 @@ async function main() {
     const team = await db
       .insert(users)
       .values([
-        { orgId, name: "Marina Costa", email: "marina@proleads.demo", passwordHash: pw, role: "sales" },
-        { orgId, name: "Rafael Lima", email: "rafael@proleads.demo", passwordHash: pw, role: "manager" },
-        { orgId, name: "Júlia Rocha", email: "julia@proleads.demo", passwordHash: pw, role: "finance" },
+        { orgId, name: "Marina Costa", email: "marina@exemplo.demo", passwordHash: pw, role: "sales" },
+        { orgId, name: "Rafael Lima", email: "rafael@exemplo.demo", passwordHash: pw, role: "manager" },
+        { orgId, name: "Júlia Rocha", email: "julia@exemplo.demo", passwordHash: pw, role: "finance" },
       ])
       .returning();
     const people = [admin!, ...team];

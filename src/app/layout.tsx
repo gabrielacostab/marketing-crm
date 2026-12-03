@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
+import { APP_NAME } from "@/lib/brand";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Proleads CRM", template: "%s · Proleads CRM" },
-  description: "CRM e gestão de clientes da Proleads",
+  title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
+  description: "CRM e gestão de clientes",
   robots: { index: false, follow: false },
 };
 export const viewport: Viewport = { themeColor: "#3b46d9" };

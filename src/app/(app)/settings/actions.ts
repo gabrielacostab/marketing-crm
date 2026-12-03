@@ -140,7 +140,7 @@ export async function inviteUserAction(_: TempPasswordState, form: FormData): Pr
   if (parsed.data.role === "owner" && user.role !== "owner") return { error: "Apenas o proprietário pode criar outro proprietário" };
   const [exists] = await db.select({ id: users.id }).from(users).where(sql`lower(${users.email}) = lower(${parsed.data.email})`);
   if (exists) return { error: "Já existe um usuário com este e-mail" };
-  const temp = `Pl-${randomToken(12)}`;
+  const temp = `Tmp-${randomToken(12)}`;
   await db.insert(users).values({ ...parsed.data, orgId: user.orgId, passwordHash: await hashPassword(temp), mustChangePassword: true });
   await audit({ ...ctxFromUser(user, await clientIp()), action: "team.user_created", entity: "user", metadata: { email: parsed.data.email, role: parsed.data.role } });
   revalidatePath("/settings/team");
@@ -173,7 +173,7 @@ export async function resetUserPasswordAction(_: TempPasswordState, form: FormDa
   const [target] = await db.select().from(users).where(and(eq(users.id, id), eq(users.orgId, user.orgId)));
   if (!target) return { error: "Usuário não encontrado" };
   if (target.role === "owner" && user.role !== "owner") return { error: "Apenas o proprietário redefine a senha de outro proprietário" };
-  const temp = `Pl-${randomToken(12)}`;
+  const temp = `Tmp-${randomToken(12)}`;
   await db.update(users).set({ passwordHash: await hashPassword(temp), failedLogins: 0, lockedUntil: null, mustChangePassword: true }).where(eq(users.id, id));
   await db.delete(sessions).where(eq(sessions.userId, id));
   await audit({ ...ctxFromUser(user, await clientIp()), action: "team.password_reset", entity: "user", entityId: id });
@@ -187,7 +187,7 @@ export async function createApiKeyAction(_: unknown, form: FormData): Promise<{ 
   const name = String(form.get("name") ?? "").trim().slice(0, 80);
   const scopes = form.getAll("scopes").map(String).filter((s): s is (typeof API_SCOPES)[number] => (API_SCOPES as readonly string[]).includes(s));
   if (!name || !scopes.length) return { error: "Informe nome e ao menos uma permissão" };
-  const key = `pl_live_${randomToken(24)}`;
+  const key = `mk_live_${randomToken(24)}`;
   await db.insert(apiKeys).values({ orgId: user.orgId, name, prefix: key.slice(0, 14), keyHash: sha256(key), scopes, createdBy: user.id });
   await audit({ ...ctxFromUser(user), action: "apikey.created", entity: "api_key", metadata: { name, scopes } });
   revalidatePath("/integrations");

@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 const PUBLIC_PATHS = ["/login", "/forgot-password", "/reset-password"];
-const SESSION_COOKIES = ["__Host-pl_session", "pl_session"];
+const SESSION_COOKIES = ["__Host-mk_session", "mk_session"];
 
 /**
  * Executa antes de cada página:

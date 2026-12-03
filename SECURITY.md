@@ -1,7 +1,7 @@
-# Segurança do Proleads CRM
+# Segurança do Marketing CRM
 
 ## Como reportar uma vulnerabilidade
-Não abra issue pública. Envie os detalhes ao responsável técnico da Proleads por canal privado. Resposta inicial em até 2 dias úteis.
+Não abra issue pública. Envie os detalhes ao responsável técnico do projeto por canal privado. Resposta inicial em até 2 dias úteis.
 
 ## Controles implementados
 

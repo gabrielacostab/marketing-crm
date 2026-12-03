@@ -16,14 +16,14 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_USER: proleads
-          POSTGRES_PASSWORD: proleads
-          POSTGRES_DB: proleads_crm
+          POSTGRES_USER: crm
+          POSTGRES_PASSWORD: crm
+          POSTGRES_DB: marketing_crm
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U proleads" --health-interval 5s --health-timeout 5s --health-retries 10
+          --health-cmd "pg_isready -U crm" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      DATABASE_URL: postgres://proleads:proleads@localhost:5432/proleads_crm
+      DATABASE_URL: postgres://crm:crm@localhost:5432/marketing_crm
       APP_URL: http://localhost:3000
     steps:
       - uses: actions/checkout@v4

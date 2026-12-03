@@ -28,7 +28,9 @@ export async function POST(req: Request) {
   const sig = req.headers.get("x-hub-signature-256") ?? "";
   if (!safeEqual(sig, `sha256=${hmacSha256(secret, raw)}`)) return new Response("Assinatura inválida", { status: 401 });
   const token = process.env.META_PAGE_ACCESS_TOKEN;
-  const [org] = await db.select().from(organizations).where(eq(organizations.slug, process.env.META_DEFAULT_ORG_SLUG ?? "proleads")).limit(1);
+  const slug = process.env.META_DEFAULT_ORG_SLUG;
+  if (!slug) return new Response("Integração não configurada", { status: 503 });
+  const [org] = await db.select().from(organizations).where(eq(organizations.slug, slug)).limit(1);
   if (!org) return new Response("ok");
 
   let payload: { entry?: { changes?: { field: string; value: { leadgen_id?: string; form_id?: string; ad_id?: string } }[] }[] };

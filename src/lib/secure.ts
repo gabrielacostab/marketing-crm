@@ -13,7 +13,7 @@ function key(): Buffer {
     return k;
   }
   if (process.env.NODE_ENV === "production") throw new Error("APP_ENCRYPTION_KEY não configurada");
-  return createHash("sha256").update("proleads-dev-only-key").digest();
+  return createHash("sha256").update("dev-only-insecure-key").digest();
 }
 
 export function encrypt(plain: string): string {

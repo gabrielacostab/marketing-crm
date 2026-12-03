@@ -4,6 +4,6 @@ export default defineConfig({
   schema: "./src/db/schema.ts",
   out: "./drizzle",
   dialect: "postgresql",
-  dbCredentials: { url: process.env.DATABASE_URL ?? "postgres://proleads:proleads@localhost:5432/proleads_crm" },
+  dbCredentials: { url: process.env.DATABASE_URL ?? "postgres://crm:crm@localhost:5432/marketing_crm" },
   strict: true,
 });

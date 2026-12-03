@@ -1,5 +1,5 @@
 /**
- * Modelo de dados do Proleads CRM.
+ * Modelo de dados do CRM.
  *
  * Princípios:
  *  - Multi-tenant: toda tabela de negócio carrega `orgId` e todo acesso é filtrado por ele.

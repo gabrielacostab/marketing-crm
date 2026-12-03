@@ -3,7 +3,7 @@ import { z } from "zod";
 // Senhas mais usadas no Brasil e no mundo (amostra) — rejeitadas mesmo que cumpram o tamanho.
 const COMMON = new Set([
   "1234567890", "12345678910", "123456789a", "senha12345", "senha123456", "password123", "qwerty1234", "abc1234567",
-  "brasil2024", "brasil2025", "brasil2026", "mudar12345", "admin12345", "proleads123", "proleads2026", "iloveyou12",
+  "brasil2024", "brasil2025", "brasil2026", "mudar12345", "admin12345", "crm1234567", "marketing123", "iloveyou12",
 ]);
 
 /** Política: 10+ caracteres, letras e números, não comum, não contém o próprio e-mail/nome. */

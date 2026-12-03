@@ -84,7 +84,7 @@ export function Importer({ fields }: { fields: Record<string, string> }) {
           <input type="file" accept=".csv,text/csv,.txt" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
         </label>
         {fileName && <span className="text-sm text-slate-600">{fileName} · {body.length} linha(s)</span>}
-        <a className="ml-auto text-sm font-medium text-brand-600 hover:underline" href={`data:text/csv;charset=utf-8,${encodeURIComponent("﻿" + TEMPLATE)}`} download="modelo-importacao-proleads.csv">Baixar planilha modelo</a>
+        <a className="ml-auto text-sm font-medium text-brand-600 hover:underline" href={`data:text/csv;charset=utf-8,${encodeURIComponent("﻿" + TEMPLATE)}`} download="modelo-importacao.csv">Baixar planilha modelo</a>
       </div>
       {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
 

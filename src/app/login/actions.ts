@@ -1,6 +1,7 @@
 "use server";
 
 import { and, eq, gt, isNull, sql } from "drizzle-orm";
+import { APP_NAME } from "@/lib/brand";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -17,7 +18,7 @@ import { decrypt } from "@/lib/secure";
 import { verifyTotp } from "@/lib/totp";
 
 const isProd = process.env.NODE_ENV === "production";
-const MFA_COOKIE = isProd ? "__Host-pl_mfa" : "pl_mfa";
+const MFA_COOKIE = isProd ? "__Host-mk_mfa" : "mk_mfa";
 const MAX_FAILS = 5;
 const LOCK_MINUTES = 15;
 const MFA_TTL_MIN = 5;
@@ -153,7 +154,7 @@ export async function forgotPasswordAction(_: ForgotState, form: FormData): Prom
     const link = `${process.env.APP_URL ?? "http://localhost:3000"}/reset-password?token=${token}`;
     await sendMail(
       user.email,
-      "Redefinição de senha — Proleads CRM",
+      `Redefinição de senha — ${APP_NAME}`,
       `Olá, ${user.name.split(" ")[0]}.\n\nRecebemos um pedido para redefinir sua senha. Use o link abaixo em até ${RESET_TTL_MIN} minutos:\n\n${link}\n\nSe não foi você, ignore este e-mail: sua senha continua a mesma. Por segurança, nunca compartilhe este link.\n`,
     );
     await audit({ orgId: user.orgId, userId: user.id, actor: user.name, action: "auth.password_reset_requested", entity: "user", entityId: user.id, ip });

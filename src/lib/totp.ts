@@ -1,4 +1,5 @@
 import { createHmac, randomBytes } from "node:crypto";
+import { APP_NAME } from "./brand";
 import { safeEqual } from "./crypto";
 
 // TOTP (RFC 6238) — compatível com Google Authenticator, Microsoft Authenticator, Authy, 1Password.
@@ -60,7 +61,7 @@ export function verifyTotp(secret: string, code: string, lastStep: number | null
   return null;
 }
 
-export function otpauthUrl(secret: string, account: string, issuer = "Proleads CRM") {
+export function otpauthUrl(secret: string, account: string, issuer = APP_NAME) {
   return `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(account)}?secret=${secret}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=6&period=30`;
 }
 

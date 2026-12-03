@@ -77,7 +77,7 @@ export function Kanban({ stages, deals }: { stages: Stage[]; deals: Deal[] }) {
                   const idle = Math.floor((Date.now() - new Date(d.stageChangedAt).getTime()) / 86_400_000);
                   const rotting = stage.type === "open" && stage.rottingDays > 0 && idle >= stage.rottingDays;
                   const lateTask = d.nextTask && new Date(d.nextTask) < new Date();
-                  const wa = whatsappLink(d.phone, `Olá ${d.contact?.split(" ")[0] ?? ""}, tudo bem? Aqui é da Proleads.`);
+                  const wa = whatsappLink(d.phone, `Olá ${d.contact?.split(" ")[0] ?? ""}, tudo bem?`);
                   return (
                     <article
                       key={d.id}

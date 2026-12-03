@@ -10,8 +10,8 @@ import { can, type Permission, type Role } from "./permissions";
 
 const isProd = process.env.NODE_ENV === "production";
 /** Em produção o prefixo __Host- obriga Secure, path=/ e proíbe Domain (impede injeção do cookie por subdomínios). */
-export const SESSION_COOKIE = isProd ? "__Host-pl_session" : "pl_session";
-export const SESSION_COOKIE_NAMES = ["__Host-pl_session", "pl_session"];
+export const SESSION_COOKIE = isProd ? "__Host-mk_session" : "mk_session";
+export const SESSION_COOKIE_NAMES = ["__Host-mk_session", "mk_session"];
 const SESSION_DAYS = 7; // validade absoluta
 const IDLE_HOURS = Number(process.env.SESSION_IDLE_HOURS ?? 12); // expira por inatividade
 const TOUCH_EVERY_MS = 5 * 60_000;

@@ -1,4 +1,5 @@
 import { BarChart3, Building2, CheckSquare, KanbanSquare, LayoutDashboard, LogOut, Plug, Search, Settings, Users, Wallet } from "lucide-react";
+import { APP_INITIAL, APP_NAME } from "@/lib/brand";
 import { Flash, NavLink, SearchShortcut } from "@/components/client";
 import { Avatar } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
@@ -35,8 +36,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="flex min-h-screen">
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-slate-900 px-3 py-5 lg:flex">
         <div className="mb-6 flex items-center gap-2 px-3 text-base font-semibold text-white">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-600 text-sm">P</span>
-          Proleads <span className="font-normal text-slate-400">CRM</span>
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-600 text-sm">{APP_INITIAL}</span>
+          <span className="truncate">{APP_NAME}</span>
         </div>
         {sidebar}
         <div className="mt-auto border-t border-white/10 pt-4">

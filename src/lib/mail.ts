@@ -1,4 +1,5 @@
 import "server-only";
+import { APP_NAME } from "./brand";
 
 /**
  * Envio de e-mail transacional. Produção: Resend (RESEND_API_KEY + MAIL_FROM com domínio verificado,
@@ -17,7 +18,7 @@ export async function sendMail(to: string, subject: string, text: string) {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-    body: JSON.stringify({ from: process.env.MAIL_FROM ?? "Proleads CRM <no-reply@proleads.com.br>", to: [to], subject, text }),
+    body: JSON.stringify({ from: process.env.MAIL_FROM ?? `${APP_NAME} <no-reply@example.com>`, to: [to], subject, text }),
     signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) console.error("[mail] falha no envio", res.status);

@@ -144,7 +144,7 @@ document.getElementById('lead-form').onsubmit = async (e) => {
               {!hooks.length && <tr><td className="td text-slate-500" colSpan={5}>Nenhum webhook configurado.</td></tr>}
             </tbody>
           </Table>
-          <p className="px-5 py-3 text-xs text-slate-500">Cada entrega leva o cabeçalho <code>X-Proleads-Signature: sha256=HMAC(segredo, corpo)</code> para o destino validar a autenticidade.</p>
+          <p className="px-5 py-3 text-xs text-slate-500">Cada entrega leva o cabeçalho <code>X-Webhook-Signature: sha256=HMAC(segredo, corpo)</code> para o destino validar a autenticidade.</p>
         </Card>
       </div>
     </>

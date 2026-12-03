@@ -207,7 +207,7 @@ export async function importCompanies(ctx: Ctx, rawRows: unknown, opts: { create
           await tx.insert(contracts).values({
             orgId: ctx.orgId,
             companyId,
-            title: r.service ?? "Serviços Proleads",
+            title: r.service ?? "Serviços contratados",
             monthlyValue: mrr,
             billingDay: day,
             startDate: clientSince ?? today,
