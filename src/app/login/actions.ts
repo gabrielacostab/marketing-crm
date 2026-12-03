@@ -12,6 +12,7 @@ import { hashPassword, randomToken, sha256, verifyPassword } from "@/lib/crypto"
 import { sendMail } from "@/lib/mail";
 import { passwordIssue } from "@/lib/password";
 import { rateLimit } from "@/lib/rate-limit";
+import { safeNext } from "@/lib/redirect";
 import { decrypt } from "@/lib/secure";
 import { verifyTotp } from "@/lib/totp";
 
@@ -24,18 +25,6 @@ const RESET_TTL_MIN = 30;
 // Hash real de uma senha aleatória: usado para gastar o mesmo tempo quando o e-mail não existe.
 let dummyHash: Promise<string> | null = null;
 const getDummyHash = () => (dummyHash ??= hashPassword(randomToken(16)));
-
-/** Aceita apenas caminhos internos (bloqueia open redirect como //evil.com e /\evil.com). */
-function safeNext(next: unknown) {
-  const v = typeof next === "string" ? next : "";
-  if (!v.startsWith("/") || v.startsWith("//") || v.includes("\\")) return "/dashboard";
-  try {
-    const u = new URL(v, "http://local.invalid");
-    return u.origin === "http://local.invalid" ? u.pathname + u.search : "/dashboard";
-  } catch {
-    return "/dashboard";
-  }
-}
 
 export type LoginState = { error: string; email: string } | null;
 

@@ -16,6 +16,8 @@ CRM e gestão de clientes da Proleads. O funil comercial, a gestão das contas, 
 | **Financeiro** | Contratos recorrentes, cobranças geradas por mês sem risco de duplicar, baixa de pagamento, cobrança avulsa, inadimplência e **cobrança via WhatsApp** com mensagem pronta. Cancelar o contrato registra o churn e o motivo |
 | **Relatórios** | Evolução do MRR (novo × cancelado), conversão por origem, desempenho da equipe, motivos de perda e CSV |
 | **Integrações** | API REST com chaves de escopo limitado, captura de leads (site, Zapier, Make, RD Station), webhook do **Meta Lead Ads**, webhooks de saída assinados (HMAC) e formulário HTML pronto |
+| **Importação** | Planilha CSV (Excel/Google): mapeamento automático das colunas, simulação antes de gravar, deduplicação por CNPJ/nome, contratos e MRR criados para clientes ativos |
+| **Segurança** | 2FA (TOTP) exigível para a equipe, recuperação de senha por e-mail, troca obrigatória de senha provisória, auditoria imutável. Detalhes em [`SECURITY.md`](SECURITY.md) |
 | **Configurações** | Troca de senha, sessões ativas, equipe com 6 perfis de acesso, painel LGPD (solicitações de titulares com prazo de 15 dias) e trilha de auditoria |
 
 ## Stack
@@ -37,6 +39,8 @@ npm run db:seed               # cria a organização, o admin e dados de demonst
 npm run dev                   # http://localhost:3000
 ```
 
+Em produção, defina antes as variáveis obrigatórias de [`SECURITY.md`](SECURITY.md#configuração-obrigatória-em-produção): sem `APP_ENCRYPTION_KEY` e `APP_URL` com https o servidor se recusa a iniciar.
+
 O seed imprime o login do administrador. Para definir a senha: `SEED_ADMIN_PASSWORD='SuaSenhaForte1' npm run db:seed`.
 Para criar só a estrutura, sem dados de exemplo: `SEED_DEMO=false npm run db:seed`.
 
@@ -47,6 +51,7 @@ Para criar só a estrutura, sem dados de exemplo: `SEED_DEMO=false npm run db:se
 | `npm run db:migrate` | Aplica as migrações |
 | `npm run db:reset` | **Só em desenvolvimento.** Apaga e recria o banco |
 | `npm run lint` | Checagem de tipos |
+| `npm test` | Testes de segurança e regras de negócio (Vitest) |
 
 ## Deploy
 

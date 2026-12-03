@@ -14,6 +14,8 @@ import { ctxFromUser } from "@/server/context";
 import { moveDeal } from "@/server/deals";
 import { cancelContract, generateMonthlyInvoices, markInvoicePaid } from "@/server/finance";
 import { createLead } from "@/server/leads";
+import { IMPORT_MAX_ROWS, importCompanies } from "@/server/import";
+import { rateLimit } from "@/lib/rate-limit";
 import { ownedCompany, ownedContact, ownedDeal, ownedUser } from "@/server/guard";
 
 const str = (f: FormData, k: string) => {
@@ -405,4 +407,22 @@ export async function bulkAssignAction(form: FormData) {
   await audit({ ...c, action: "company.bulk_assign", entity: "company", metadata: { count: ids.length, ownerId } });
   await flash(`${ids.length} empresa(s) reatribuída(s)`);
   revalidatePath("/companies");
+}
+
+// ───────────────────────── Importação ─────────────────────────
+export async function importCompaniesAction(rows: unknown, opts: { createContracts?: boolean; dryRun?: boolean }) {
+  const { ctx: c } = await ctx("data:import");
+  if (!rateLimit(`import:${c.orgId}`, 20, 60 * 60_000)) return { error: "Limite de importações por hora atingido." };
+  try {
+    const report = await importCompanies(c, rows, { createContracts: opts?.createContracts === true, dryRun: opts?.dryRun !== false });
+    if (opts?.dryRun === false) {
+      revalidatePath("/companies");
+      revalidatePath("/dashboard");
+    }
+    return { report };
+  } catch (e) {
+    if (e instanceof z.ZodError) return { error: `Arquivo inválido ou acima de ${IMPORT_MAX_ROWS} linhas.` };
+    console.error("[import]", e instanceof Error ? e.message : e);
+    return { error: "Não foi possível importar. Nenhum dado foi gravado." };
+  }
 }

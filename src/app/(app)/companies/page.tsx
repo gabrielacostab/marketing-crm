@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { and, asc, desc, eq, ilike, isNull, or, sql, type SQL } from "drizzle-orm";
-import { Download, Plus } from "lucide-react";
+import { Download, Plus, Upload } from "lucide-react";
 import { db } from "@/db";
 import { companies, users } from "@/db/schema";
 import { SubmitButton } from "@/components/client";
@@ -61,6 +61,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
         actions={
           <>
             {can(user.role, "data:export") && <a href={`/api/export/companies${qs({})}`} className={buttonClass("secondary")}><Download size={15} /> Exportar CSV</a>}
+            {can(user.role, "data:import") && <LinkButton href="/companies/import" variant="secondary"><Upload size={15} /> Importar planilha</LinkButton>}
             <LinkButton href="/companies/new"><Plus size={15} /> Nova empresa</LinkButton>
           </>
         }

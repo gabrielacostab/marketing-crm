@@ -94,6 +94,8 @@ organizations ─┬─ users ── sessions
 
 ## 5. Segurança
 
+> Lista completa e atualizada de controles e riscos aceitos: [`SECURITY.md`](../SECURITY.md).
+
 | Controle | Implementação |
 |---|---|
 | Senhas | `scrypt` (N=2¹⁵) com salt e comparação em tempo constante. Política de 10+ caracteres com letras e números |
@@ -132,14 +134,17 @@ organizations ─┬─ users ── sessions
 CRM + funil + financeiro recorrente + relatórios + API + Meta Ads + LGPD + auditoria.
 
 ### Fase 2: robustez para o primeiro cliente externo (4–6 semanas)
-- [ ] **2FA (TOTP)** e login com Google (SSO)
+- [x] **2FA (TOTP)** com códigos de recuperação e exigência por organização
+- [ ] Login com Google (SSO)
 - [ ] **Row Level Security** no Postgres como segunda camada de isolamento entre clientes
 - [ ] Rate limit e filas no **Redis/Upstash** (webhooks com reenvio automático)
-- [ ] Recuperação de senha por e-mail (Resend/SES) e notificações de tarefas
-- [ ] Editor de funis e etapas pela interface, com múltiplos funis (ex.: Onboarding)
+- [x] Recuperação de senha por e-mail (Resend) e troca obrigatória de senha provisória
+- [ ] Notificações de tarefas por e-mail
+- [x] Editor de etapas do funil pela interface
+- [ ] Múltiplos funis (ex.: Onboarding)
 - [ ] Campos personalizados por organização (JSONB + definição de campos)
-- [ ] Importação de planilha (CSV/XLSX) com mapeamento de colunas e deduplicação
-- [ ] Testes automatizados (Vitest para regras, Playwright para os fluxos críticos) no CI
+- [x] Importação de planilha CSV com mapeamento de colunas, simulação e deduplicação
+- [x] Testes automatizados (Vitest) e CI no GitHub Actions com auditoria de dependências
 - [ ] Monitoramento: Sentry (erros) + uptime em `/api/health` + backups diários verificados
 
 ### Fase 3: SaaS comercial (6–10 semanas)

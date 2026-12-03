@@ -1,10 +1,10 @@
 "use server";
 
-import { and, eq, ne, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, ne, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db";
-import { apiKeys, organizations, sessions, users, webhooks } from "@/db/schema";
+import { apiKeys, deals, organizations, pipelines, sessions, stages, users, webhooks } from "@/db/schema";
 import { API_SCOPES } from "@/lib/api-auth";
 import { audit } from "@/lib/audit";
 import { clientIp, requirePermission, requireUser } from "@/lib/auth";
@@ -226,4 +226,94 @@ export async function deleteWebhookAction(form: FormData) {
   await audit({ ...ctxFromUser(user), action: "webhook.deleted", entity: "webhook", entityId: id });
   await flash("Webhook removido");
   revalidatePath("/integrations");
+}
+
+// ───── Editor do funil ─────
+const stageSchema = z.object({
+  name: z.string().trim().min(2).max(60),
+  probability: z.coerce.number().int().min(0).max(100),
+  rottingDays: z.coerce.number().int().min(0).max(365),
+});
+
+async function stageOf(orgId: string, id: unknown) {
+  if (typeof id !== "string" || !z.uuid().safeParse(id).success) return null;
+  const [s] = await db.select().from(stages).where(and(eq(stages.id, id), eq(stages.orgId, orgId)));
+  return s ?? null;
+}
+
+/** Reposiciona as etapas abertas em sequência e mantém Ganho/Perdido no fim. */
+async function normalizePositions(pipelineId: string, orderedOpenIds?: string[]) {
+  const all = await db.select().from(stages).where(eq(stages.pipelineId, pipelineId)).orderBy(asc(stages.position));
+  const open = all.filter((s) => s.type === "open");
+  const ids = orderedOpenIds ?? open.map((s) => s.id);
+  const closed = all.filter((s) => s.type !== "open").sort((a, b) => (a.type === "won" ? 0 : 1) - (b.type === "won" ? 0 : 1));
+  const final = [...ids, ...closed.map((s) => s.id)];
+  for (const [i, id] of final.entries()) await db.update(stages).set({ position: i }).where(eq(stages.id, id));
+}
+
+export async function updateStageAction(form: FormData) {
+  const user = await requirePermission("settings:manage");
+  const stage = await stageOf(user.orgId, form.get("id"));
+  if (!stage) return;
+  const parsed = stageSchema.safeParse({ name: form.get("name"), probability: form.get("probability") ?? stage.probability, rottingDays: form.get("rottingDays") ?? stage.rottingDays });
+  if (!parsed.success) return flash("!Nome (2 a 60 caracteres), probabilidade 0–100 e dias 0–365");
+  await db.update(stages).set(stage.type === "open" ? parsed.data : { name: parsed.data.name }).where(eq(stages.id, stage.id));
+  await audit({ ...ctxFromUser(user), action: "pipeline.stage_updated", entity: "stage", entityId: stage.id, metadata: parsed.data });
+  await flash("Etapa salva");
+  revalidatePath("/settings/pipeline");
+}
+
+export async function addStageAction(form: FormData) {
+  const user = await requirePermission("settings:manage");
+  const pipelineId = String(form.get("pipelineId"));
+  const [p] = await db.select().from(pipelines).where(and(eq(pipelines.id, pipelineId), eq(pipelines.orgId, user.orgId)));
+  if (!p) return;
+  const parsed = stageSchema.safeParse({ name: form.get("name"), probability: form.get("probability") ?? 50, rottingDays: form.get("rottingDays") ?? 7 });
+  if (!parsed.success) return flash("!Informe um nome de 2 a 60 caracteres");
+  const count = (await db.select({ id: stages.id }).from(stages).where(eq(stages.pipelineId, p.id))).length;
+  if (count >= 15) return flash("!Máximo de 15 etapas por funil");
+  const [row] = await db.insert(stages).values({ ...parsed.data, orgId: user.orgId, pipelineId: p.id, position: 999, type: "open" }).returning();
+  await normalizePositions(p.id);
+  await audit({ ...ctxFromUser(user), action: "pipeline.stage_added", entity: "stage", entityId: row!.id });
+  await flash("Etapa adicionada");
+  revalidatePath("/settings/pipeline");
+}
+
+export async function moveStageAction(form: FormData) {
+  const user = await requirePermission("settings:manage");
+  const stage = await stageOf(user.orgId, form.get("id"));
+  if (!stage || stage.type !== "open") return;
+  const open = (await db.select().from(stages).where(eq(stages.pipelineId, stage.pipelineId)).orderBy(asc(stages.position))).filter((s) => s.type === "open").map((s) => s.id);
+  const i = open.indexOf(stage.id);
+  const j = form.get("dir") === "up" ? i - 1 : i + 1;
+  if (j < 0 || j >= open.length) return;
+  [open[i], open[j]] = [open[j]!, open[i]!];
+  await normalizePositions(stage.pipelineId, open);
+  revalidatePath("/settings/pipeline");
+}
+
+export async function deleteStageAction(form: FormData) {
+  const user = await requirePermission("settings:manage");
+  const stage = await stageOf(user.orgId, form.get("id"));
+  if (!stage || stage.type !== "open") return flash("!Ganho e Perdido não podem ser excluídas");
+  const [{ n }] = (await db.select({ n: sql<number>`count(*)::int` }).from(deals).where(and(eq(deals.stageId, stage.id), isNull(deals.deletedAt)))) as [{ n: number }];
+  if (n > 0) return flash(`!A etapa tem ${n} oportunidade(s). Mova-as antes de excluir.`);
+  const openCount = (await db.select({ id: stages.id }).from(stages).where(and(eq(stages.pipelineId, stage.pipelineId), eq(stages.type, "open")))).length;
+  if (openCount <= 1) return flash("!O funil precisa de ao menos uma etapa aberta");
+  const [{ n: hist }] = (await db.select({ n: sql<number>`count(*)::int` }).from(deals).where(eq(deals.stageId, stage.id))) as [{ n: number }];
+  if (hist > 0) return flash("!A etapa tem histórico de oportunidades excluídas; renomeie em vez de excluir.");
+  await db.delete(stages).where(eq(stages.id, stage.id));
+  await normalizePositions(stage.pipelineId);
+  await audit({ ...ctxFromUser(user), action: "pipeline.stage_deleted", entity: "stage", entityId: stage.id, metadata: { name: stage.name } });
+  await flash("Etapa excluída");
+  revalidatePath("/settings/pipeline");
+}
+
+export async function renamePipelineAction(form: FormData) {
+  const user = await requirePermission("settings:manage");
+  const name = String(form.get("name") ?? "").trim();
+  if (name.length < 2 || name.length > 60) return flash("!Nome inválido");
+  await db.update(pipelines).set({ name }).where(and(eq(pipelines.id, String(form.get("id"))), eq(pipelines.orgId, user.orgId)));
+  await flash("Funil renomeado");
+  revalidatePath("/settings/pipeline");
 }

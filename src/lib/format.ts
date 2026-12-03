@@ -12,6 +12,8 @@ export function parseMoney(input: FormDataEntryValue | null | undefined): number
   let s = String(input).trim().replace(/[R$\s]/g, "");
   if (!s) return 0;
   if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  // "1.200" ou "12.500.000" = separador de milhar brasileiro (não decimal)
+  else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
   const n = Number(s);
   return Number.isFinite(n) ? Math.round(n * 100) : 0;
 }
