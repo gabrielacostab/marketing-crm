@@ -57,6 +57,14 @@ Para criar só a estrutura, sem dados de exemplo: `SEED_DEMO=false npm run db:se
 
 **Opção A, nuvem gerenciada (recomendada):** Vercel (região `gru1`, São Paulo) + Supabase ou Neon (região `sa-east-1`). Configure `DATABASE_URL`, `DATABASE_SSL=true` e `APP_URL`, e rode `npm run db:migrate` no primeiro deploy.
 
+**Supabase sem token de API:** gere o script de instalação e rode no *SQL Editor* do painel. Ele aplica as migrações, bloqueia a API pública da Supabase (RLS + revogação para `anon`/`authenticated`) e cria o usuário de banco `crm_app`, que lê e grava dados mas não altera estrutura nem a auditoria:
+
+```bash
+APP_DB_PASSWORD=<32 letras/números> ADMIN_EMAIL=voce@empresa.com ADMIN_TEMP_PASSWORD=<provisória> npx tsx scripts/supabase-setup-sql.ts > setup.sql
+```
+
+Conexão da aplicação: `postgres://crm_app.<ref-do-projeto>:<senha>@<host-do-pooler>:6543/postgres` com `DATABASE_SSL=true`. Migrações futuras devem rodar com o usuário `postgres`, porque o `crm_app` não altera tabelas.
+
 **Opção B, servidor próprio/VPS:** `docker compose up -d` (veja `docker-compose.yml`), com um proxy HTTPS na frente (Caddy ou Nginx).
 
 Detalhes, custos e o checklist de produção estão em [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md#8-deploy-e-operação).
