@@ -6,7 +6,7 @@ import { reportData } from "@/server/metrics";
 
 export async function GET(req: Request) {
   const user = await getCurrentUser();
-  if (!user || !can(user.role, "reports:read")) return new Response("Não autorizado", { status: 403 });
+  if (!user || !can(user.role, "reports:read") || user.mustChangePassword || (user.orgRequiresMfa && !user.mfaEnabled)) return new Response("Não autorizado", { status: 403 });
   const p = new URL(req.url).searchParams;
   const valid = (d: string | null) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null);
   const to = valid(p.get("to")) ?? todayISO();

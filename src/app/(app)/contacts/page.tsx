@@ -34,7 +34,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
     <>
       <PageHeader
         title="Contatos"
-        subtitle="Pessoas com quem a Proleads se relaciona — com base legal LGPD registrada"
+        subtitle="Pessoas com quem sua empresa se relaciona — com base legal LGPD registrada"
         actions={can(user.role, "crm:write") && (
           <Modal trigger={<><Plus size={15} /> Novo contato</>} title="Novo contato">
             <form action={saveContactAction} className="grid grid-cols-2 gap-3">

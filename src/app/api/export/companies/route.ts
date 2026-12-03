@@ -4,10 +4,12 @@ import { companies, users } from "@/db/schema";
 import { audit } from "@/lib/audit";
 import { getCurrentUser } from "@/lib/auth";
 import { csvResponse, money, toCsv } from "@/lib/csv";
+import { can } from "@/lib/permissions";
 
 export async function GET(req: Request) {
   const user = await getCurrentUser();
   if (!user) return new Response("Não autenticado", { status: 401 });
+  if (!can(user.role, "data:export") || user.mustChangePassword || (user.orgRequiresMfa && !user.mfaEnabled)) return new Response("Não autorizado", { status: 403 });
   const p = new URL(req.url).searchParams;
   const conds: SQL[] = [eq(companies.orgId, user.orgId), isNull(companies.deletedAt)];
   const status = p.get("status");

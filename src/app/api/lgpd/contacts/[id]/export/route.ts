@@ -8,13 +8,14 @@ import { can } from "@/lib/permissions";
 /** LGPD art. 18, II e V — acesso e portabilidade: exporta todos os dados do titular em JSON legível por máquina. */
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   const user = await getCurrentUser();
-  if (!user || !can(user.role, "lgpd:manage")) return new Response("Não autorizado", { status: 403 });
+  if (!user || !can(user.role, "lgpd:manage") || user.mustChangePassword || (user.orgRequiresMfa && !user.mfaEnabled)) return new Response("Não autorizado", { status: 403 });
   const { id } = await params;
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return new Response("Não encontrado", { status: 404 });
   const [contact] = await db.select().from(contacts).where(and(eq(contacts.id, id), eq(contacts.orgId, user.orgId)));
   if (!contact) return new Response("Não encontrado", { status: 404 });
-  const [company] = contact.companyId ? await db.select({ name: companies.name, document: companies.document }).from(companies).where(eq(companies.id, contact.companyId)) : [];
-  const history = await db.select({ type: activities.type, subject: activities.subject, body: activities.body, createdAt: activities.createdAt }).from(activities).where(eq(activities.contactId, id));
-  const opps = await db.select({ title: deals.title, status: deals.status, createdAt: deals.createdAt }).from(deals).where(eq(deals.contactId, id));
+  const [company] = contact.companyId ? await db.select({ name: companies.name, document: companies.document }).from(companies).where(and(eq(companies.id, contact.companyId), eq(companies.orgId, user.orgId))) : [];
+  const history = await db.select({ type: activities.type, subject: activities.subject, body: activities.body, createdAt: activities.createdAt }).from(activities).where(and(eq(activities.contactId, id), eq(activities.orgId, user.orgId)));
+  const opps = await db.select({ title: deals.title, status: deals.status, createdAt: deals.createdAt }).from(deals).where(and(eq(deals.contactId, id), eq(deals.orgId, user.orgId)));
   await audit({ orgId: user.orgId, userId: user.id, actor: user.name, action: "lgpd.contact_exported", entity: "contact", entityId: id });
   const body = {
     controlador: user.orgName,

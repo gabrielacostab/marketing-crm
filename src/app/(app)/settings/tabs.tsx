@@ -7,6 +7,7 @@ export function SettingsTabs({ active, user }: { active: string; user: CurrentUs
   const tabs = [
     { key: "account", href: "/settings", label: "Minha conta", show: true },
     { key: "team", href: "/settings/team", label: "Equipe e permissões", show: can(user.role, "team:manage") },
+    { key: "pipeline", href: "/settings/pipeline", label: "Funil de vendas", show: can(user.role, "settings:manage") },
     { key: "lgpd", href: "/settings/lgpd", label: "Privacidade (LGPD)", show: can(user.role, "lgpd:manage") },
     { key: "audit", href: "/settings/audit", label: "Auditoria", show: can(user.role, "settings:manage") },
   ];

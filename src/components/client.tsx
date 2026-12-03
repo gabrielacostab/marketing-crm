@@ -25,7 +25,7 @@ export function SubmitButton({ children, variant = "primary", size = "md", class
 }
 
 /** Modal acessível baseado em <dialog> nativo (leve, sem dependências). */
-export function Modal({ trigger, title, children, variant = "primary", size = "md", wide }: { trigger: ReactNode; title: string; children: ReactNode; variant?: BtnVariant; size?: "sm" | "md"; wide?: boolean }) {
+export function Modal({ trigger, title, children, variant = "primary", size = "md", wide, closeOnSubmit = true }: { trigger: ReactNode; title: string; children: ReactNode; variant?: BtnVariant; size?: "sm" | "md"; wide?: boolean; closeOnSubmit?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
   useEffect(() => ref.current?.close(), [pathname]);
@@ -47,7 +47,7 @@ export function Modal({ trigger, title, children, variant = "primary", size = "m
         </div>
         <div
           className="p-5"
-          onSubmit={() => setTimeout(() => ref.current?.close(), 50)}
+          onSubmit={() => closeOnSubmit && setTimeout(() => ref.current?.close(), 50)}
         >
           {children}
         </div>

@@ -5,19 +5,19 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: proleads
+      POSTGRES_USER: crm
       POSTGRES_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no .env}
-      POSTGRES_DB: proleads_crm
+      POSTGRES_DB: marketing_crm
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U proleads"]
+      test: ["CMD-SHELL", "pg_isready -U crm"]
       interval: 5s
   app:
     build: .
     restart: unless-stopped
     depends_on: { db: { condition: service_healthy } }
     environment:
-      DATABASE_URL: postgres://proleads:${DB_PASSWORD}@db:5432/proleads_crm
+      DATABASE_URL: postgres://crm:${DB_PASSWORD}@db:5432/marketing_crm
       APP_URL: ${APP_URL:-http://localhost:3000}
       META_VERIFY_TOKEN: ${META_VERIFY_TOKEN:-}
       META_APP_SECRET: ${META_APP_SECRET:-}

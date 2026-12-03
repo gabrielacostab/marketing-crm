@@ -14,6 +14,9 @@ import { ctxFromUser } from "@/server/context";
 import { moveDeal } from "@/server/deals";
 import { cancelContract, generateMonthlyInvoices, markInvoicePaid } from "@/server/finance";
 import { createLead } from "@/server/leads";
+import { IMPORT_MAX_ROWS, importCompanies } from "@/server/import";
+import { rateLimit } from "@/lib/rate-limit";
+import { ownedCompany, ownedContact, ownedDeal, ownedUser } from "@/server/guard";
 
 const str = (f: FormData, k: string) => {
   const v = f.get(k);
@@ -91,7 +94,7 @@ export async function updateDealAction(form: FormData) {
   const dealId = String(form.get("dealId"));
   const parsed = dealSchema.safeParse({
     title: str(form, "title"),
-    ownerId: uuidOrNull(str(form, "ownerId")),
+    ownerId: await ownedUser(c.orgId, str(form, "ownerId")),
     expectedCloseDate: str(form, "expectedCloseDate"),
     source: str(form, "source"),
   });
@@ -129,11 +132,12 @@ export async function addActivityAction(form: FormData) {
     orgId: c.orgId,
     ...parsed.data,
     dueAt: due ? new Date(`${due}:00-03:00`) : null,
-    dealId: uuidOrNull(str(form, "dealId")),
-    companyId: uuidOrNull(str(form, "companyId")),
-    contactId: uuidOrNull(str(form, "contactId")),
+    // referências validadas contra a organização da sessão (anti-IDOR)
+    dealId: await ownedDeal(c.orgId, str(form, "dealId")),
+    companyId: await ownedCompany(c.orgId, str(form, "companyId")),
+    contactId: await ownedContact(c.orgId, str(form, "contactId")),
     createdBy: user.id,
-    assignedTo: uuidOrNull(str(form, "assignedTo")) ?? user.id,
+    assignedTo: (await ownedUser(c.orgId, str(form, "assignedTo"))) ?? user.id,
   });
   await flash(parsed.data.type === "task" ? "Tarefa agendada" : "Atividade registrada");
   revalidatePath("/", "layout");
@@ -162,7 +166,7 @@ const companySchema = z.object({
   ownerId: z.uuid().nullable(),
   notes: z.string().max(10000).nullable(),
 });
-function companyFromForm(form: FormData) {
+async function companyFromForm(form: FormData, orgId: string) {
   return companySchema.safeParse({
     name: str(form, "name"),
     document: str(form, "document"),
@@ -174,13 +178,13 @@ function companyFromForm(form: FormData) {
     state: str(form, "state")?.toUpperCase() ?? null,
     status: str(form, "status") ?? "lead",
     source: str(form, "source"),
-    ownerId: uuidOrNull(str(form, "ownerId")),
+    ownerId: await ownedUser(orgId, str(form, "ownerId")),
     notes: str(form, "notes"),
   });
 }
 export async function saveCompanyAction(form: FormData) {
   const { ctx: c } = await ctx("crm:write");
-  const parsed = companyFromForm(form);
+  const parsed = await companyFromForm(form, c.orgId);
   if (!parsed.success) {
     await flash(`!Verifique: ${parsed.error.issues.map((i) => i.path.join(".")).join(", ")}`);
     return;
@@ -227,7 +231,7 @@ export async function saveContactAction(form: FormData) {
     email: str(form, "email"),
     phone: str(form, "phone"),
     position: str(form, "position"),
-    companyId: uuidOrNull(str(form, "companyId")),
+    companyId: await ownedCompany(c.orgId, str(form, "companyId")),
     source: str(form, "source"),
     legalBasis: str(form, "legalBasis") ?? "legitimate_interest",
   });
@@ -284,7 +288,7 @@ export async function anonymizeContactAction(form: FormData) {
 export async function createDataRequestAction(form: FormData) {
   const { ctx: c } = await ctx("lgpd:manage");
   const type = z.enum(["access", "portability", "correction", "deletion"]).parse(str(form, "type"));
-  const contactId = uuidOrNull(str(form, "contactId"));
+  const contactId = await ownedContact(c.orgId, str(form, "contactId"));
   const name = str(form, "requesterName");
   if (!name) return flash("!Informe o nome do titular");
   await db.insert(dataRequests).values({ orgId: c.orgId, type, contactId, requesterName: name, requesterEmail: str(form, "requesterEmail"), notes: str(form, "notes"), dueDate: addDaysISO(todayISO(), 15) });
@@ -330,7 +334,7 @@ export async function cancelInvoiceAction(form: FormData) {
 
 export async function createInvoiceAction(form: FormData) {
   const { ctx: c } = await ctx("finance:write");
-  const companyId = uuidOrNull(str(form, "companyId"));
+  const companyId = await ownedCompany(c.orgId, str(form, "companyId"));
   const dueDate = str(form, "dueDate");
   const amount = parseMoney(form.get("amount"));
   if (!companyId || !dueDate || amount <= 0) return flash("!Informe cliente, valor e vencimento");
@@ -350,7 +354,7 @@ const contractSchema = z.object({
 export async function saveContractAction(form: FormData) {
   const { ctx: c } = await ctx("finance:write");
   const parsed = contractSchema.safeParse({
-    companyId: str(form, "companyId"),
+    companyId: await ownedCompany(c.orgId, str(form, "companyId")),
     title: str(form, "title"),
     startDate: str(form, "startDate"),
     endDate: str(form, "endDate"),
@@ -397,10 +401,28 @@ export async function setContractStatusAction(form: FormData) {
 export async function bulkAssignAction(form: FormData) {
   const { ctx: c } = await ctx("crm:write");
   const ids = form.getAll("ids").map(String).filter((v) => z.uuid().safeParse(v).success);
-  const ownerId = uuidOrNull(str(form, "ownerId"));
-  if (!ids.length || !ownerId) return flash("!Selecione registros e um responsável");
+  const ownerId = await ownedUser(c.orgId, str(form, "ownerId"));
+  if (!ids.length || ids.length > 500 || !ownerId) return flash("!Selecione registros (até 500) e um responsável");
   await db.update(companies).set({ ownerId }).where(and(eq(companies.orgId, c.orgId), inArray(companies.id, ids), isNull(companies.deletedAt)));
   await audit({ ...c, action: "company.bulk_assign", entity: "company", metadata: { count: ids.length, ownerId } });
   await flash(`${ids.length} empresa(s) reatribuída(s)`);
   revalidatePath("/companies");
+}
+
+// ───────────────────────── Importação ─────────────────────────
+export async function importCompaniesAction(rows: unknown, opts: { createContracts?: boolean; dryRun?: boolean }) {
+  const { ctx: c } = await ctx("data:import");
+  if (!rateLimit(`import:${c.orgId}`, 20, 60 * 60_000)) return { error: "Limite de importações por hora atingido." };
+  try {
+    const report = await importCompanies(c, rows, { createContracts: opts?.createContracts === true, dryRun: opts?.dryRun !== false });
+    if (opts?.dryRun === false) {
+      revalidatePath("/companies");
+      revalidatePath("/dashboard");
+    }
+    return { report };
+  } catch (e) {
+    if (e instanceof z.ZodError) return { error: `Arquivo inválido ou acima de ${IMPORT_MAX_ROWS} linhas.` };
+    console.error("[import]", e instanceof Error ? e.message : e);
+    return { error: "Não foi possível importar. Nenhum dado foi gravado." };
+  }
 }

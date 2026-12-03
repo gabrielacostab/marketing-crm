@@ -1,4 +1,4 @@
-# Proleads CRM: arquitetura, decisões e roadmap
+# Marketing CRM: arquitetura, decisões e roadmap
 
 Documento técnico e de produto. Explica **por que** o sistema foi construído assim e o caminho para transformá-lo num SaaS comercial.
 
@@ -6,7 +6,7 @@ Documento técnico e de produto. Explica **por que** o sistema foi construído a
 
 ## 1. O que aproveitamos de cada sistema líder
 
-| Referência | Ponto forte que incorporamos | Onde está no Proleads CRM |
+| Referência | Ponto forte que incorporamos | Onde está no Marketing CRM |
 |---|---|---|
 | **Pipedrive** | Funil visual por atividade. Todo negócio precisa ter um próximo passo e um alerta de negócio “apodrecendo” | Kanban com zonas Ganho/Perdido, alerta “sem próxima tarefa”, `rottingDays` por etapa |
 | **HubSpot** | Linha do tempo única por empresa/contato e captura de leads com UTM | Timeline unificada (nota, ligação, WhatsApp, reunião, sistema) e UTMs no contato |
@@ -94,6 +94,8 @@ organizations ─┬─ users ── sessions
 
 ## 5. Segurança
 
+> Lista completa e atualizada de controles e riscos aceitos: [`SECURITY.md`](../SECURITY.md).
+
 | Controle | Implementação |
 |---|---|
 | Senhas | `scrypt` (N=2¹⁵) com salt e comparação em tempo constante. Política de 10+ caracteres com letras e números |
@@ -101,7 +103,7 @@ organizations ─┬─ users ── sessions
 | Força bruta | Rate limit por IP + **bloqueio de 15 min após 5 erros** + resposta genérica com tempo equalizado (não revela se o e-mail existe) |
 | Autorização | RBAC com 6 perfis e verificação **no servidor** em toda ação e página |
 | Isolamento entre clientes | Toda consulta filtrada por `org_id` da sessão (testado: outra organização recebe 404 e lista vazia) |
-| API | Chaves `pl_live_…` guardadas só como hash, escopos (`leads:write`, `crm:read`), revogáveis, 120 req/min |
+| API | Chaves `mk_live_…` guardadas só como hash, escopos (`leads:write`, `crm:read`), revogáveis, 120 req/min |
 | Webhooks | Saída assinada com HMAC-SHA256. Entrada do Meta validada por `X-Hub-Signature-256`. Bloqueio de destinos internos (SSRF) |
 | Cabeçalhos | CSP, HSTS (preload), `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` |
 | Entradas | Zod em todas as ações. SQL sempre parametrizado (Drizzle). CSV protegido contra injeção de fórmulas |
@@ -122,24 +124,27 @@ organizations ─┬─ users ── sessions
 | Encarregado/DPO (art. 41) | E-mail do DPO configurável |
 | Retenção (art. 16) | Prazo configurável por organização. A anonimização preserva os dados fiscais e contratuais exigidos por lei |
 
-> Para vender como SaaS, a Proleads passa a ser **operadora** dos dados dos clientes dela (que são os controladores). Será necessário um **DPA (acordo de processamento de dados)** no contrato, a Política de Privacidade e o registro de suboperadores (provedor de nuvem, e-mail).
+> Para vender como SaaS, a empresa que opera o sistema passa a ser **operadora** dos dados dos clientes dela (que são os controladores). Será necessário um **DPA (acordo de processamento de dados)** no contrato, a Política de Privacidade e o registro de suboperadores (provedor de nuvem, e-mail).
 
 ---
 
 ## 7. Roadmap para virar produto
 
-### Fase 1: uso interno na Proleads (pronto)
+### Fase 1: uso interno (pronto)
 CRM + funil + financeiro recorrente + relatórios + API + Meta Ads + LGPD + auditoria.
 
 ### Fase 2: robustez para o primeiro cliente externo (4–6 semanas)
-- [ ] **2FA (TOTP)** e login com Google (SSO)
+- [x] **2FA (TOTP)** com códigos de recuperação e exigência por organização
+- [ ] Login com Google (SSO)
 - [ ] **Row Level Security** no Postgres como segunda camada de isolamento entre clientes
 - [ ] Rate limit e filas no **Redis/Upstash** (webhooks com reenvio automático)
-- [ ] Recuperação de senha por e-mail (Resend/SES) e notificações de tarefas
-- [ ] Editor de funis e etapas pela interface, com múltiplos funis (ex.: Onboarding)
+- [x] Recuperação de senha por e-mail (Resend) e troca obrigatória de senha provisória
+- [ ] Notificações de tarefas por e-mail
+- [x] Editor de etapas do funil pela interface
+- [ ] Múltiplos funis (ex.: Onboarding)
 - [ ] Campos personalizados por organização (JSONB + definição de campos)
-- [ ] Importação de planilha (CSV/XLSX) com mapeamento de colunas e deduplicação
-- [ ] Testes automatizados (Vitest para regras, Playwright para os fluxos críticos) no CI
+- [x] Importação de planilha CSV com mapeamento de colunas, simulação e deduplicação
+- [x] Testes automatizados (Vitest) e CI no GitHub Actions com auditoria de dependências
 - [ ] Monitoramento: Sentry (erros) + uptime em `/api/health` + backups diários verificados
 
 ### Fase 3: SaaS comercial (6–10 semanas)

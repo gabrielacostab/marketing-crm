@@ -8,6 +8,20 @@
       "when": 1796309874019,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796314327422,
+      "tag": "0001_seguranca_fase2",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796314327926,
+      "tag": "0002_auditoria_imutavel",
+      "breakpoints": true
     }
   ]
 }
