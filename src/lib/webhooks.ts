@@ -2,6 +2,11 @@ import { and, arrayContains, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { webhooks } from "@/db/schema";
 import { hmacSha256 } from "./crypto";
+import { safeFetch } from "./net";
+import { decrypt } from "./secure";
+
+/** Segredos de webhook ficam cifrados no banco (AES-256-GCM). */
+export const revealSecret = (stored: string) => (stored.startsWith("v1.") ? decrypt(stored) : stored);
 
 export const WEBHOOK_EVENTS = [
   "lead.created",
@@ -27,15 +32,16 @@ export function dispatchEvent(orgId: string, event: WebhookEvent, data: unknown)
         const body = JSON.stringify({ event, sentAt: new Date().toISOString(), data });
         let status = 0;
         try {
-          const res = await fetch(hook.url, {
+          // safeFetch: valida IP na conexão (anti-SSRF), não segue redirecionamentos, timeout de 8s
+          const res = await safeFetch(hook.url, {
             method: "POST",
             headers: {
               "content-type": "application/json",
+              "user-agent": "ProleadsCRM-Webhooks/1.0",
               "x-proleads-event": event,
-              "x-proleads-signature": `sha256=${hmacSha256(hook.secret, body)}`,
+              "x-proleads-signature": `sha256=${hmacSha256(revealSecret(hook.secret), body)}`,
             },
             body,
-            signal: AbortSignal.timeout(8000),
           });
           status = res.status;
         } catch {

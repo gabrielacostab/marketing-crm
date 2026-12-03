@@ -7,6 +7,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 export const viewport: Viewport = { themeColor: "#3b46d9" };
+// Toda página é renderizada por requisição: necessário para a CSP com nonce (scripts de páginas estáticas seriam bloqueados).
+export const dynamic = "force-dynamic";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

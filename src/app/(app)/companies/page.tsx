@@ -7,6 +7,7 @@ import { companies, users } from "@/db/schema";
 import { SubmitButton } from "@/components/client";
 import { Badge, Card, COMPANY_STATUS, Empty, LinkButton, PageHeader, Pagination, Table, buttonClass, cn, healthTone } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
+import { can } from "@/lib/permissions";
 import { brl, fmtDate, todayISO } from "@/lib/format";
 import { healthScoreSql } from "@/server/metrics";
 import { listUsers } from "@/server/queries";
@@ -59,7 +60,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
         subtitle="Leads, prospects e clientes em um único cadastro"
         actions={
           <>
-            <a href={`/api/export/companies${qs({})}`} className={buttonClass("secondary")}><Download size={15} /> Exportar CSV</a>
+            {can(user.role, "data:export") && <a href={`/api/export/companies${qs({})}`} className={buttonClass("secondary")}><Download size={15} /> Exportar CSV</a>}
             <LinkButton href="/companies/new"><Plus size={15} /> Nova empresa</LinkButton>
           </>
         }

@@ -7,7 +7,10 @@ import { Card, CardHeader, Field, PageHeader } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { fmtDateTime } from "@/lib/format";
 import { can, ROLE_LABELS } from "@/lib/permissions";
-import { changePasswordAction, signOutEverywhereAction, updateOrgAction } from "./actions";
+import { setOrgRequireMfaAction, signOutEverywhereAction, updateOrgAction } from "./actions";
+import { PasswordForm } from "@/components/security-forms";
+import Link from "next/link";
+import { Badge } from "@/components/ui";
 import { SettingsTabs } from "./tabs";
 
 export const metadata: Metadata = { title: "Configurações" };
@@ -25,12 +28,20 @@ export default async function SettingsPage() {
       <div className="grid gap-6 xl:grid-cols-2">
         <Card>
           <CardHeader title="Meu perfil" subtitle={`${user.email} · ${ROLE_LABELS[user.role]}`} />
-          <form action={changePasswordAction} className="grid gap-3 p-5">
-            <Field label="Senha atual"><input type="password" name="current" required autoComplete="current-password" className="input" /></Field>
-            <Field label="Nova senha" hint="Mínimo 10 caracteres, com letras e números"><input type="password" name="next" required minLength={10} autoComplete="new-password" className="input" /></Field>
-            <Field label="Confirmar nova senha"><input type="password" name="confirm" required autoComplete="new-password" className="input" /></Field>
-            <div className="flex justify-end"><SubmitButton>Alterar senha</SubmitButton></div>
-          </form>
+          <div className="p-5"><PasswordForm /></div>
+        </Card>
+        <Card>
+          <CardHeader title="Verificação em duas etapas (2FA)" subtitle="Código do celular além da senha" action={user.mfaEnabled ? <Badge tone="green">Ativa</Badge> : <Badge tone="yellow">Desativada</Badge>} />
+          <div className="space-y-3 p-5 text-sm text-slate-600">
+            <p>{user.mfaEnabled ? "Sua conta está protegida por 2FA." : "Recomendado para todos — obrigatório para quem administra o sistema."}</p>
+            <Link href="/security/mfa" className="inline-block font-medium text-brand-600 hover:underline">{user.mfaEnabled ? "Gerenciar 2FA e códigos de recuperação →" : "Ativar agora →"}</Link>
+            {can(user.role, "settings:manage") && org && (
+              <form action={setOrgRequireMfaAction} className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-3">
+                <label className="flex items-center gap-2"><input type="checkbox" name="requireMfa" defaultChecked={org.requireMfa} /> Exigir 2FA de toda a equipe</label>
+                <SubmitButton size="sm" variant="secondary">Salvar</SubmitButton>
+              </form>
+            )}
+          </div>
         </Card>
         <Card>
           <CardHeader title="Sessões ativas" subtitle="Dispositivos conectados à sua conta" action={mySessions.length > 1 && <form action={signOutEverywhereAction}><SubmitButton size="sm" variant="secondary">Encerrar outras</SubmitButton></form>} />

@@ -32,13 +32,13 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
   const showFinance = can(user.role, "finance:read");
 
   const [people, dealRows, contractRows, invoiceRows, items, team, [ltv]] = await Promise.all([
-    db.select().from(contacts).where(and(eq(contacts.companyId, id), isNull(contacts.deletedAt))),
-    db.select({ d: deals, stage: stages.name }).from(deals).innerJoin(stages, eq(stages.id, deals.stageId)).where(and(eq(deals.companyId, id), isNull(deals.deletedAt))).orderBy(desc(deals.createdAt)),
-    db.select().from(contracts).where(eq(contracts.companyId, id)).orderBy(desc(contracts.startDate)),
-    showFinance ? db.select().from(invoices).where(eq(invoices.companyId, id)).orderBy(desc(invoices.dueDate)).limit(12) : Promise.resolve([]),
+    db.select().from(contacts).where(and(eq(contacts.companyId, id), eq(contacts.orgId, user.orgId), isNull(contacts.deletedAt))),
+    db.select({ d: deals, stage: stages.name }).from(deals).innerJoin(stages, eq(stages.id, deals.stageId)).where(and(eq(deals.companyId, id), eq(deals.orgId, user.orgId), isNull(deals.deletedAt))).orderBy(desc(deals.createdAt)),
+    db.select().from(contracts).where(and(eq(contracts.companyId, id), eq(contracts.orgId, user.orgId))).orderBy(desc(contracts.startDate)),
+    showFinance ? db.select().from(invoices).where(and(eq(invoices.companyId, id), eq(invoices.orgId, user.orgId))).orderBy(desc(invoices.dueDate)).limit(12) : Promise.resolve([]),
     timeline(user.orgId, { companyId: id }),
     listUsers(user.orgId),
-    db.select({ v: sql<number>`coalesce(sum(paid_amount),0)`.mapWith(Number) }).from(invoices).where(and(eq(invoices.companyId, id), eq(invoices.status, "paid"))),
+    db.select({ v: sql<number>`coalesce(sum(paid_amount),0)`.mapWith(Number) }).from(invoices).where(and(eq(invoices.companyId, id), eq(invoices.orgId, user.orgId), eq(invoices.status, "paid"))),
   ]);
   const mrr = contractRows.filter((k) => k.status === "active").reduce((s, k) => s + k.monthlyValue, 0);
   const overdue = invoiceRows.filter((i) => i.status === "pending" && i.dueDate < today);

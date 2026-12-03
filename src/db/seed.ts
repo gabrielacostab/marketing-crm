@@ -28,7 +28,7 @@ async function main() {
 
   const [admin] = await db
     .insert(users)
-    .values({ orgId, name: "Administrador Proleads", email: adminEmail, passwordHash: await hashPassword(adminPassword), role: "owner" })
+    .values({ orgId, name: "Administrador Proleads", email: adminEmail, passwordHash: await hashPassword(adminPassword), role: "owner", mustChangePassword: !process.env.SEED_ADMIN_PASSWORD })
     .returning();
 
   const [pipeline] = await db.insert(pipelines).values({ orgId, name: "Comercial", position: 0 }).returning();

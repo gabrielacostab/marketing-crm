@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { apiError, authenticateApi, CORS } from "@/lib/api-auth";
 import { parseMoney } from "@/lib/format";
+import { rateLimit } from "@/lib/rate-limit";
 import { createLead } from "@/server/leads";
 
 export function OPTIONS() {
@@ -16,6 +17,9 @@ export function OPTIONS() {
 export async function POST(req: Request) {
   const auth = await authenticateApi(req, "leads:write");
   if (auth instanceof NextResponse) return auth;
+  if (Number(req.headers.get("content-length") ?? 0) > 64_000) return apiError(413, "Payload grande demais (máx. 64 KB)");
+  // Chaves de formulários públicos ficam expostas no HTML: limite por IP evita inundação de leads falsos.
+  if (!rateLimit(`leads-ip:${auth.orgId}:${auth.ip ?? "?"}`, 20, 60_000)) return apiError(429, "Muitas requisições deste IP");
 
   let body: Record<string, unknown>;
   try {
@@ -24,6 +28,8 @@ export async function POST(req: Request) {
   } catch {
     return apiError(400, "Corpo da requisição inválido");
   }
+  // Honeypot anti-robô: campo invisível no formulário que humanos deixam vazio.
+  if (body.website_url || body._gotcha) return NextResponse.json({ ok: true }, { status: 201, headers: CORS });
   const s = (k: string) => (body[k] == null || body[k] === "" ? undefined : String(body[k]));
   const utm = Object.fromEntries(["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].filter((k) => s(k)).map((k) => [k, s(k)!]));
   try {

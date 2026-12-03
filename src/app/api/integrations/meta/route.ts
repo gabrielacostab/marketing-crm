@@ -11,7 +11,7 @@ import { createLead } from "@/server/leads";
 export async function GET(req: Request) {
   const p = new URL(req.url).searchParams;
   const expected = process.env.META_VERIFY_TOKEN;
-  if (expected && p.get("hub.mode") === "subscribe" && p.get("hub.verify_token") === expected) {
+  if (expected && p.get("hub.mode") === "subscribe" && safeEqual(p.get("hub.verify_token") ?? "", expected)) {
     return new Response(p.get("hub.challenge") ?? "", { status: 200 });
   }
   return new Response("Forbidden", { status: 403 });
@@ -20,12 +20,13 @@ export async function GET(req: Request) {
 type FieldData = { name: string; values: string[] }[];
 
 export async function POST(req: Request) {
+  if (Number(req.headers.get("content-length") ?? 0) > 256_000) return new Response("Payload grande demais", { status: 413 });
   const raw = await req.text();
   const secret = process.env.META_APP_SECRET;
-  if (secret) {
-    const sig = req.headers.get("x-hub-signature-256") ?? "";
-    if (!safeEqual(sig, `sha256=${hmacSha256(secret, raw)}`)) return new Response("Assinatura inválida", { status: 401 });
-  }
+  // Sem segredo configurado a integração fica desligada: nunca aceitamos chamadas não assinadas.
+  if (!secret) return new Response("Integração não configurada", { status: 503 });
+  const sig = req.headers.get("x-hub-signature-256") ?? "";
+  if (!safeEqual(sig, `sha256=${hmacSha256(secret, raw)}`)) return new Response("Assinatura inválida", { status: 401 });
   const token = process.env.META_PAGE_ACCESS_TOKEN;
   const [org] = await db.select().from(organizations).where(eq(organizations.slug, process.env.META_DEFAULT_ORG_SLUG ?? "proleads")).limit(1);
   if (!org) return new Response("ok");
@@ -38,7 +39,8 @@ export async function POST(req: Request) {
   }
   const leadIds = (payload.entry ?? []).flatMap((e) => (e.changes ?? []).filter((c) => c.field === "leadgen").map((c) => c.value));
 
-  for (const v of leadIds) {
+  for (const v of leadIds.slice(0, 50)) {
+    if (!v.leadgen_id || !/^\d{5,25}$/.test(v.leadgen_id)) continue;
     if (!v.leadgen_id || !token) continue;
     try {
       const res = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(v.leadgen_id)}?access_token=${encodeURIComponent(token)}`, { signal: AbortSignal.timeout(8000) });

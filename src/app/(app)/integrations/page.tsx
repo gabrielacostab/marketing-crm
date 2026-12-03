@@ -6,7 +6,7 @@ import { CopyButton, SubmitButton } from "@/components/client";
 import { Badge, Card, CardHeader, PageHeader, Table } from "@/components/ui";
 import { requirePermission } from "@/lib/auth";
 import { fmtDateTime } from "@/lib/format";
-import { WEBHOOK_EVENTS } from "@/lib/webhooks";
+import { revealSecret, WEBHOOK_EVENTS } from "@/lib/webhooks";
 import { createWebhookAction, deleteWebhookAction, revokeApiKeyAction } from "../settings/actions";
 import { ApiKeyForm } from "./api-key-form";
 
@@ -101,6 +101,8 @@ export default async function IntegrationsPage() {
   <input name="name" placeholder="Nome" required>
   <input name="email" type="email" placeholder="E-mail">
   <input name="phone" placeholder="WhatsApp">
+  <!-- anti-robô: deixe este campo oculto e vazio -->
+  <input name="website_url" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
   <label><input type="checkbox" name="consent" value="true" required>
     Aceito a Política de Privacidade</label>
   <button>Quero falar com um especialista</button>
@@ -116,7 +118,7 @@ document.getElementById('lead-form').onsubmit = async (e) => {
   e.target.innerHTML = 'Recebemos seu contato!';
 };
 </script>`}</Code>
-            <p className="mt-2 text-xs text-slate-500">Use uma chave somente com permissão “Enviar leads” em páginas públicas.</p>
+            <p className="mt-2 text-xs text-slate-500">Use uma chave somente com permissão “Enviar leads” em páginas públicas. O campo oculto <code>website_url</code> barra robôs e cada IP pode enviar no máximo 20 leads por minuto.</p>
           </div>
         </Card>
 
@@ -134,7 +136,7 @@ document.getElementById('lead-form').onsubmit = async (e) => {
                 <tr key={h.id}>
                   <td className="td max-w-xs truncate">{h.url}</td>
                   <td className="td text-xs">{h.events.join(", ")}</td>
-                  <td className="td"><CopyButton value={h.secret} label="Copiar segredo" /></td>
+                  <td className="td"><CopyButton value={revealSecret(h.secret)} label="Copiar segredo" /></td>
                   <td className="td text-xs">{h.lastDeliveryAt ? <>{fmtDateTime(h.lastDeliveryAt)} <Badge tone={h.lastStatus && h.lastStatus < 300 ? "green" : "red"}>{h.lastStatus || "falhou"}</Badge></> : "—"}</td>
                   <td className="td text-right"><form action={deleteWebhookAction}><input type="hidden" name="id" value={h.id} /><SubmitButton size="sm" variant="ghost" confirm="Remover webhook?">Remover</SubmitButton></form></td>
                 </tr>

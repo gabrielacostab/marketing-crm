@@ -65,6 +65,7 @@ export const organizations = pgTable("organizations", {
   plan: text("plan").notNull().default("pro"),
   dpoEmail: text("dpo_email"),
   retentionMonths: integer("retention_months").notNull().default(60),
+  requireMfa: boolean("require_mfa").notNull().default(false),
   createdAt: createdAt(),
 });
 
@@ -83,6 +84,13 @@ export const users = pgTable(
     failedLogins: integer("failed_logins").notNull().default(0),
     lockedUntil: timestamp("locked_until", { withTimezone: true }),
     lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
+    mustChangePassword: boolean("must_change_password").notNull().default(false),
+    passwordChangedAt: timestamp("password_changed_at", { withTimezone: true }),
+    // 2FA (TOTP): segredo criptografado com AES-256-GCM; códigos de recuperação guardados só como hash
+    mfaSecret: text("mfa_secret"),
+    mfaEnabledAt: timestamp("mfa_enabled_at", { withTimezone: true }),
+    mfaLastStep: bigint("mfa_last_step", { mode: "number" }),
+    mfaRecoveryCodes: text("mfa_recovery_codes").array(),
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex("users_email_uq").on(sql`lower(${t.email})`), index("users_org_idx").on(t.orgId)],
@@ -100,9 +108,29 @@ export const sessions = pgTable(
     ip: text("ip"),
     userAgent: text("user_agent"),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
     createdAt: createdAt(),
   },
   (t) => [index("sessions_user_idx").on(t.userId)],
+);
+
+/** Desafios de login de curta duração: 2ª etapa (2FA) e recuperação de senha. Guardam só o hash do token. */
+export const authTokens = pgTable(
+  "auth_tokens",
+  {
+    id: id(),
+    kind: text("kind").$type<"mfa_login" | "password_reset">().notNull(),
+    tokenHash: text("token_hash").notNull().unique(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    attempts: integer("attempts").notNull().default(0),
+    ip: text("ip"),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("auth_tokens_user_idx").on(t.userId, t.kind)],
 );
 
 // ───────────────────────── CRM ─────────────────────────
