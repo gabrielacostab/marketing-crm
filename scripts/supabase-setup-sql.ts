@@ -16,6 +16,35 @@ const need = (k: string) => {
   if (!v) throw new Error(`Defina ${k}`);
   return v;
 };
+/**
+ * Limpeza prévia: permite rodar o script de novo após uma execução parcial ou completa.
+ * Só remove objetos do próprio CRM e se recusa a continuar se já houver clientes cadastrados.
+ */
+const TABLES = ["activities", "api_keys", "audit_logs", "auth_tokens", "companies", "contacts", "contracts", "data_requests", "deals", "invoices", "organizations", "pipelines", "sessions", "stages", "users", "webhooks"];
+const TYPES = ["activity_type", "company_status", "contract_status", "data_request_status", "data_request_type", "deal_status", "invoice_status", "legal_basis", "role", "stage_type"];
+const CLEANUP = `
+-- ───── Limpeza de instalação anterior (só objetos do CRM; aborta se houver dados de clientes) ─────
+do $$ declare has_data boolean := false; begin
+  if to_regclass('public.companies') is not null then
+    execute 'select exists (select 1 from public.companies)' into has_data;
+  end if;
+  if has_data then
+    raise exception 'Este banco já tem empresas cadastradas: instalação interrompida para não apagar dados.';
+  end if;
+end $$;
+${TABLES.map((t) => `drop table if exists public.${t} cascade;`).join("\n")}
+${TYPES.map((t) => `drop type if exists public.${t} cascade;`).join("\n")}
+drop function if exists public.audit_logs_immutable() cascade;
+drop schema if exists drizzle cascade;
+do $$ begin
+  if exists (select from pg_roles where rolname = 'crm_app') then
+    execute 'revoke all on schema public from crm_app';
+    execute 'alter default privileges in schema public revoke all on tables from crm_app';
+    execute 'alter default privileges in schema public revoke all on sequences from crm_app';
+  end if;
+end $$;
+`;
+
 const lit = (s: string) => `'${s.replace(/'/g, "''")}'`;
 
 async function main() {
@@ -30,6 +59,7 @@ async function main() {
   const out: string[] = [
     "-- Instalação do CRM (gerado por scripts/supabase-setup-sql.ts). Rode uma única vez no SQL Editor.",
     "begin;",
+    CLEANUP,
     "create schema if not exists drizzle;",
     "create table if not exists drizzle.__drizzle_migrations (id serial primary key, hash text not null, created_at bigint);",
   ];
